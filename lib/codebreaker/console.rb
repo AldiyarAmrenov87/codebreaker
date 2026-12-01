@@ -1,5 +1,7 @@
 module Codebreaker
   class Console
+    attr_reader :input, :output
+    
     def initialize(input:, output:)
       @input = input
       @output = output

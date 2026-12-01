@@ -1,7 +1,5 @@
 module Codebreaker
   class CodeGenerator
-    attr_reader :number_length, :max_digit
-
     def initialize(number_length:, max_digit:)
       @number_length = number_length
       @max_digit = max_digit

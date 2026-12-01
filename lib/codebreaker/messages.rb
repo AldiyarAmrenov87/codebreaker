@@ -7,6 +7,9 @@ module Codebreaker
       secret_code: {
         invalid_format: 'The secret code format is invalid. Sorry, we will fix it as soon as possible.'
       },
+      input: {
+        interrupted: 'Input stream was interrupted. Exiting the game.'
+      }
     }.freeze
 
 		def self.welcome
@@ -25,10 +28,9 @@ module Codebreaker
      	marker.to_s
     end
 
-		def self.error(object_name, error_code)
-			message = ERROR_MESSAGES[object_name][error_code] || 'Unknown error'
-    	"#{message}"
-		end
+		def self.error(category, error_code)
+      ERROR_MESSAGES.dig(category, error_code) || 'Unknown error'
+    end
 
 		def self.result(session)
 			if session.won?

@@ -1,29 +1,29 @@
 module Codebreaker
 	class Match
-		attr_reader :session, :attempts
+		attr_reader :session
 
-		def initialize(console:, match_number:, secret_code:, attempts:, guesser:)
+		def initialize(console:, number:, configurator:)
 			@console = console
-			@match_number = match_number
-			@secret_code = secret_code
-			@attempts = attempts
-      @guesser = guesser
+			@number = number
+      @configurator = configurator
 		end
 
 		def play
-			@console.puts Codebreaker::Messages.match_number(@match_number)
-			session = Session.new(secret_code: @secret_code, attempts: @attempts)
+			@console.puts Codebreaker::Messages.match_number(@number)
+
+			session = Session.new(secret_code: @configurator.secret_code, attempts: @configurator.attempts)
 			while session.playing? do
 				@console.puts Codebreaker::Messages.prompt(session.attempts)
-				raw = @console.gets
-				break if raw.nil?
 				begin
-					parsed = @guesser.guess(raw)
-					marker = session.guess(parsed)
+          guess = @configurator.guess
+					marker = session.guess(guess)
 					@console.puts Codebreaker::Messages.mark(marker)
-				rescue Codebreaker::InvalidGuess => e
-					@console.puts Codebreaker::Messages.error(e.object_name, e.code)
-				end
+        rescue Codebreaker::InputInterruptedError => e
+          @console.puts Codebreaker::Messages.error(e.category, e.code)
+          break
+        rescue Codebreaker::InvalidGuess => e
+          @console.puts Codebreaker::Messages.error(e.category, e.code)
+        end
 			end
 			if session.won?
 				@console.puts Codebreaker::Messages.result(session)
@@ -33,7 +33,7 @@ module Codebreaker
 			@session = session
 		end
 
-    def won?      = @session&.won?  || false
-    def lost?     = @session&.lost? || false
+    def won? = @session&.won? || false
+    def lost? = @session&.lost? || false
 	end
 end

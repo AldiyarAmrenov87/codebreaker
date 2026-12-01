@@ -4,18 +4,18 @@ end
 Given('The secret codes are: {string}') do |secret_codes_string|
   secret_codes_array = secret_codes_string.split(',').map { |s| s.strip }
   
-  allow(code_generator).to receive(:generate).and_return(*secret_codes_array)
+  allow(stub_configurator.code_generator).to receive(:generate).and_return(*secret_codes_array)
 end
 
 Given("The match with {string} attempts left") do |string|
-  @attempts = string.to_i
+  allow(stub_configurator).to receive(:attempts).and_return(string.to_i)
 end
 
 Given("The guesses are: {string}") do |guesses_string|
   guesses = guesses_string.split(',').map(&:strip)
   
   guesses.each do |guess|
-    fake_input.puts(guess)
+    stub_configurator.console.input.puts(guess)
   end
 end
 
@@ -26,21 +26,21 @@ Given("The guesses are:") do |table|
   sessions.each_with_index do |session_rows, index|
     # 1. Отправляем все догадки текущей сессии
     session_rows.each do |row|
-      fake_input.puts(row['guess'])
+      stub_configurator.console.input.puts(row['guess'])
     end
 
     # 2. После завершения сессии отвечаем на вопрос о продолжении игры
     is_last_session = (index == sessions.size - 1)
-    fake_input.puts(is_last_session ? 'n' : 'y')
+    stub_configurator.console.input.puts(is_last_session ? 'n' : 'y')
   end
 end
 
 Given('The answer to continue is {string}') do |answer|
-  fake_input.puts(answer)
+  stub_configurator.console.input.puts(answer)
 end
 
 When('I act out the scenario') do
-  fake_input.rewind
+  stub_configurator.console.input.rewind
   cli.run
 end
 
