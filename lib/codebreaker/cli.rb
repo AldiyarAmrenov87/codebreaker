@@ -1,20 +1,11 @@
 module Codebreaker
 	class CLI
-		def initialize(input:, output:, code_generator:, attempts:)
-			@console = Console.new(input: input, output: output)
-			@code_generator = code_generator
-      @attempts = attempts
-		end
+    def initialize(configurator)
+      @configurator = configurator
+    end
 
 		def run
-			game_options = { 
-        console: @console, 
-        code_generator: @code_generator, 
-        attempts: @attempts
-      }
-			
-			game = Game.new(**game_options)
-			game.start
+  		Game.new(console: @configurator.console, configurator: @configurator).start
 		end
 	end
 end

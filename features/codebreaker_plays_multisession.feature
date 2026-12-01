@@ -35,3 +35,10 @@ Feature: Codebreaker plays multisession
 			And I should see "Play again? (y/n):"
 
 			Then I should see "Game over"
+
+    Scenario: invalid secret code
+
+      Given The secret codes are: "123f"
+      When I act out the scenario
+      Then I should see 'The secret code format is invalid. Sorry, we will fix it as soon as possible.'
+      And I should see 'Game over!'

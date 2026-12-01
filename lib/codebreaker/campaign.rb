@@ -12,5 +12,6 @@ module Codebreaker
     def total      = @matches.size
     def won_count  = @matches.count(&:won?)
     def lost_count = @matches.count(&:lost?)
+    def empty?     = @matches.empty?
   end
 end

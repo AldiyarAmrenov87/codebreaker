@@ -2,13 +2,28 @@ module Codebreaker
   class Error < StandardError
     attr_reader :code
 
-    def initialize(code)
+    def initialize(code, message = nil)
       @code = code
-      super("Validation failed for #{object_name}: #{code}")
+      super(message || "Error in #{category}: #{code}")
     end
 
-    def object_name
-      # "Codebreaker::InvalidSecretCode" -> "InvalidSecretCode" -> "SecretCode" -> :secret_code
+    def category
+      raise NotImplementedError
+    end
+  end
+
+  class InputInterruptedError < Error
+    def initialize(code = :interrupted)
+      super(code, 'Input stream interrupted')
+    end
+
+    def category
+      :input
+    end
+  end
+
+  class ValidationError < Error
+    def category
       self.class.name.split('::').last
           .delete_prefix('Invalid')
           .gsub(/([A-Z]+)([A-Z][a-z])/, '\1_\2')
@@ -18,7 +33,6 @@ module Codebreaker
     end
   end
 
-  class InvalidGuess < Error; end
-
-  class InvalidSecretCode < Error; end
+  class InvalidGuess < ValidationError; end
+  class InvalidSecretCode < ValidationError; end
 end
